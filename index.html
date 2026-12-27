@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f0f13">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI Video Studio">
+  <title>Ultimate AI Video Studio Pro (Export Quality + Custom Filters + PWA App + Stickers + Cartoon)</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { margin: 0; padding: 12px; background: #0f0f13; color: #fff; }
+    h2 { text-align: center; color: #00e676; margin: 0 0 12px 0; font-size: 1.35rem; }
+    .container { max-width: 980px; margin: auto; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: #1a1a22; padding: 14px; border-radius: 10px; border: 1px solid #2e2e3a; }
+    .section-title { font-size: 0.95rem; font-weight: bold; color: #00e676; margin-bottom: 10px; display: block; border-bottom: 1px solid #2e2e3a; padding-bottom: 5px; }
+    
+    .video-box { position: relative; width: 100%; background: #000; border-radius: 8px; overflow: hidden; text-align: center; padding: 8px; }
+    canvas { max-width: 100%; max-height: 460px; width: auto; height: auto; display: block; margin: auto; border: 1px solid #333; background: #050505; }
+    video { display: none; }
+    
+    .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    label { font-size: 0.78rem; color: #b0b0c0; display: block; margin-bottom: 4px; }
+    input, select, textarea, button { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #3a3a4a; background: #252530; color: #fff; font-size: 0.88rem; }
+    input[type="color"] { padding: 2px; height: 36px; cursor: pointer; }
+    input[type="range"] { padding: 0; accent-color: #00e676; }
+    
+    button { background: #00e676; color: #000; font-weight: bold; border: none; cursor: pointer; transition: 0.2s; }
+    button:hover { background: #00c853; }
+    button.secondary { background: #2979ff; color: #fff; }
+    button.secondary:hover { background: #1565c0; }
+    button.warning { background: #ff9100; color: #000; }
+    button.purple { background: #aa00ff; color: #fff; }
+    button.danger { background: #ff1744; color: #fff; width: auto; padding: 6px 10px; }
+    
+    .row-item { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; background: #22222c; padding: 8px; border-radius: 6px; flex-wrap: wrap; }
+    .row-item input[type="number"] { width: 68px; }
+    .row-item input[type="text"] { flex: 1; min-width: 140px; }
+    .status { font-size: 0.85rem; color: #ffd600; margin-top: 8px; font-weight: 500; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .btn-row button { flex: 1; min-width: 140px; }
+    .badge { background: #2979ff; color: #fff; padding: 3px 7px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
+    
+    .timeline-bar { display: flex; align-items: center; gap: 10px; margin-top: 10px; background: #14141a; padding: 8px 12px; border-radius: 6px; }
+    .timeline-bar span { font-size: 0.8rem; color: #ccc; min-width: 45px; }
+
+    .emoji-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .emoji-btn { width: auto; padding: 6px 10px; font-size: 1.2rem; background: #252530; color: #fff; border: 1px solid #3a3a4a; border-radius: 6px; cursor: pointer; }
+    .emoji-btn:hover { background: #38384a; transform: scale(1.08); }
+    
+    .preset-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .preset-btn { width: auto; padding: 6px 12px; font-size: 0.8rem; background: #252530; color: #fff; border: 1px solid #3a3a4a; border-radius: 20px; cursor: pointer; }
+    .preset-btn:hover, .preset-btn.active { background: #00e676; color: #000; border-color: #00e676; }
+    
+    .pwa-banner { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, #1b2838, #1a1a22); border: 1px solid #2979ff; padding: 10px 14px; border-radius: 8px; gap: 10px; flex-wrap: wrap; }
+    .pwa-banner span { font-size: 0.85rem; color: #e0e0e0; }
+    .pwa-banner button { width: auto; padding: 7px 14px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>🎬 Ultimate AI Video Studio Pro</h2>
+
+  <!-- PWA Install Banner -->
+  <div class="pwa-banner" id="pwaBanner">
+    <span>📱 <strong>मोबाइल ऐप की तरह इंस्टॉल करें:</strong> ब्राउज़र मेनू (⋮) में जाकर <b>"Add to Home Screen / Install App"</b> दबाएं।</span>
+    <button id="installAppBtn" class="secondary" style="display:none;">📲 Install App</button>
+  </div>
+
+  <!-- 1. Media Upload & Playback -->
+  <div class="card">
+    <span class="section-title">1. मीडिया अपलोड (Single/Multiple Videos, Logo & Background Music)</span>
+    <div class="controls-grid">
+      <div>
+        <label>वीडियो चुनें (एक या एक साथ कई वीडियो):</label>
+        <input type="file" id="videoUpload" accept="video/*" multiple>
+      </div>
+      <div>
+        <label>अपना लोगो / वॉटरमार्क (Image/PNG):</label>
+        <input type="file" id="logoUpload" accept="image/*">
+      </div>
+      <div>
+        <label>बैकग्राउंड म्यूजिक (Optional MP3):</label>
+        <input type="file" id="bgmUpload" accept="audio/*">
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button id="playPauseBtn" class="secondary">▶️ Play / Pause</button>
+      <button id="autoCaptionBtn">🎙️ Auto Text (बोलकर सबटाइटल बनाएं)</button>
+      <button id="snapshotBtn" class="warning">📸 फ्रेम फोटो सेव करें (PNG)</button>
+      <button id="mergeAllBtn" class="purple">🔗 सभी अपलोड वीडियो जोड़ें (Merge & Export)</button>
+    </div>
+
+    <!-- Timeline Scrubber -->
+    <div class="timeline-bar">
+      <span id="timeCurrent">00:00</span>
+      <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1">
+      <span id="timeTotal">00:00</span>
+    </div>
+    <div id="statusText" class="status">एक या कई वीडियो अपलोड करें और एडिटिंग शुरू करें...</div>
+  </div>
+
+  <!-- 2. Video Preview Canvas -->
+  <div class="card video-box">
+    <video id="sourceVideo" playsinline crossorigin="anonymous"></video>
+    <audio id="bgmAudio" loop></audio>
+    <canvas id="previewCanvas"></canvas>
+  </div>
+
+  <!-- 3. Custom Filter Presets, Color Grading & Cartoon Effects -->
+  <div class="card">
+    <span class="section-title">2. कस्टम फ़िल्टर प्रीसेट्स (Vintage, Cyberpunk, B&W) और कार्टून स्टाइल्स</span>
+    <label>वन-क्लिक कलर फ़िल्टर प्रीसेट्स (Filter Presets):</label>
+    <div class="preset-bar" id="presetBar">
+      <button type="button" class="preset-btn active" onclick="applyPreset('normal', this)">🔄 Normal</button>
+      <button type="button" class="preset-btn" onclick="applyPreset('cinematic', this)">🎥 Cinematic</button>
+      <button type="button" class="preset-btn" onclick="applyPreset('vintage', this)">🎞️ Vintage Retro</button>
+      <button type="button" class="preset-btn" onclick="applyPreset('bw', this)">🖤 Classic B&W</button>
+      <button type="button" class="preset-btn" onclick="applyPreset('cyberpunk', this)">🌃 Cyberpunk Neon</button>
+      <button type="button" class="preset-btn" onclick="applyPreset('warm', this)">☀️ Golden Warm</button>
+      <button type="button" class="preset-btn" onclick="applyPreset('cool', this)">❄️ Cool Blue</button>
+      <button type="button" class="preset-btn" onclick="applyPreset('vivid', this)">🌈 Vivid HDR</button>
+    </div>
+
+    <div class="controls-grid">
+      <div>
+        <label>कार्टून / आर्ट स्टाइल चुनें:</label>
+        <select id="cartoonStyle">
+          <option value="none">Original (सामान्य वीडियो)</option>
+          <option value="toon_classic">🎨 Classic 2D Cartoon</option>
+          <option value="comic_book">💥 Comic Book (बोल्ड आउटलाइन)</option>
+          <option value="anime_vibe">🌸 Anime / Cel-Shaded</option>
+          <option value="pencil_sketch">✏️ Pencil Sketch (पेंसिल स्केच)</option>
+          <option value="retro_pixel">👾 Retro Pixel Art (8-Bit)</option>
+        </select>
+      </div>
+      <div>
+        <label>कार्टून तीव्रता (Intensity):</label>
+        <input type="range" id="cartoonIntensity" min="2" max="10" value="5">
+      </div>
+      <div>
+        <label>ब्राइटनेस (Brightness):</label>
+        <input type="range" id="brightness" min="50" max="150" value="100">
+      </div>
+      <div>
+        <label>कंट्रास्ट (Contrast):</label>
+        <input type="range" id="contrast" min="50" max="180" value="100">
+      </div>
+      <div>
+        <label>सैचुरेशन / रंग (Saturation):</label>
+        <input type="range" id="saturation" min="0" max="200" value="100">
+      </div>
+      <div>
+        <label>विंटेज टोन (Sepia):</label>
+        <input type="range" id="sepia" min="0" max="100" value="0">
+      </div>
+      <div>
+        <label>कलर शिफ्ट (Hue Rotate):</label>
+        <input type="range" id="hueRotate" min="0" max="360" value="0">
+      </div>
+      <div>
+        <label>सिनेमैटिक विग्नेट (Vignette):</label>
+        <input type="range" id="vignette" min="0" max="100" value="0">
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Emoji & Text Stickers Overlay -->
+  <div class="card">
+    <span class="section-title">3. इमोजी और टेक्स्ट स्टिकर जोड़ें (Emoji & Badge Stickers)</span>
+    <label>नीचे से किसी भी इमोजी पर क्लिक करके तुरंत स्टिकर जोड़ें:</label>
+    <div class="emoji-bar">
+      <button type="button" class="emoji-btn" onclick="quickAddSticker('🔥')">🔥</button>
+      <button type="button" class="emoji-btn" onclick="quickAddSticker('😂')">😂</button>
+      <button type="button" class="emoji-btn" onclick="quickAddSticker('❤️')">❤️</button>
+      <button type="button" class="emoji-btn" onclick="quickAddSticker('😱')">😱</button>
+      <button type="button" class="emoji-btn" onclick="quickAddSticker('👍')">👍</button>
+      <button type="button" class="emoji-btn" onclick="quickAddSticker('🎉')">🎉</button>
+      <button type="button" class="emoji-btn" onclick="quickAddSticker('🚀')">🚀</button>
+      <button type="button" class="emoji-btn" onclick="quickAddSticker('💯')">💯</button>
+      <button type="button" class="emoji-btn" onclick="quickAddSticker('SUBSCRIBE 🔔')">SUBSCRIBE 🔔</button>
+      <button type="button" class="emoji-btn" onclick="quickAddSticker('NEW ✨')">NEW ✨</button>
+    </div>
+    <div id="stickersList"></div>
+    <button id="addCustomStickerBtn" class="secondary">+ कस्टम टेक्स्ट / इमोजी स्टिकर जोड़ें</button>
+  </div>
+
+  <!-- 5. Audio Visualizer, Frame Size & Transitions -->
+  <div class="card">
+    <span class="section-title">4. ऑडियो विज़ुअलाइज़र, फ्रेम साइज़ (9:16 Reels) और ट्रांज़िशन</span>
+    <div class="controls-grid">
+      <div>
+        <label>ऑडियो वेव (Audio Visualizer):</label>
+        <select id="waveStyle">
+          <option value="none">None (बंद रखें)</option>
+          <option value="bars" selected>📊 Music Bars (नीचे कलर बार्स)</option>
+          <option value="line">〰️ Sound Wave Line (तरंग लाइन)</option>
+          <option value="circle">⭕ Center Pulse Ring (सर्कल वेव)</option>
+        </select>
+      </div>
+      <div>
+        <label>ऑडियो वेव रंग (Wave Color):</label>
+        <input type="color" id="waveColor" value="#00e676">
+      </div>
+      <div>
+        <label>वीडियो फ्रेम अनुपात (Aspect Ratio):</label>
+        <select id="aspectRatio">
+          <option value="original">Original (वीडियो का असली साइज़)</option>
+          <option value="9:16">9:16 (Instagram Reels / YT Shorts)</option>
+          <option value="16:9">16:9 (YouTube Landscape)</option>
+          <option value="1:1">1:1 (Instagram Square Post)</option>
+        </select>
+      </div>
+      <div>
+        <label>बैकग्राउंड फ़िल (9:16 / 16:9 के लिए):</label>
+        <select id="bgFillMode">
+          <option value="blur">Blurred Video Background (प्रीमियम लुक)</option>
+          <option value="black">Solid Black (काला बैकग्राउंड)</option>
+          <option value="zoom">Zoom to Fill (पूरी स्क्रीन भरें)</option>
+        </select>
+      </div>
+      <div>
+        <label>क्लिप ट्रांज़िशन इफ़ेक्ट (Fade In/Out):</label>
+        <select id="transitionEffect">
+          <option value="none">None (कोई ट्रांज़िशन नहीं)</option>
+          <option value="fade_both" selected>Fade In + Fade Out (स्मूथ ब्लैक फेड)</option>
+          <option value="fade_in">Fade In Only (शुरुआत में फेड)</option>
+          <option value="fade_out">Fade Out Only (अंत में फेड)</option>
+          <option value="white_flash">White Flash (फ़्लैश इफ़ेक्ट)</option>
+          <option value="zoom_in">Smooth Zoom In (धीरे-धीरे ज़ूम)</option>
+        </select>
+      </div>
+      <div>
+        <label>वीडियो स्पीड (Playback Speed):</label>
+        <select id="videoSpeed">
+          <option value="0.5">0.5x (Slow Motion)</option>
+          <option value="0.75">0.75x (Smooth Slow)</option>
+          <option value="1" selected>1.0x (Normal)</option>
+          <option value="1.25">1.25x (Fast)</option>
+          <option value="1.5">1.5x (Super Fast)</option>
+          <option value="2">2.0x (Timelapse)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Logo / Watermark Controls -->
+  <div class="card">
+    <span class="section-title">5. लोगो और वॉटरमार्क सेटिंग्स (Logo / Brand Overlay)</span>
+    <div class="controls-grid">
+      <div>
+        <label>लोगो साइज (Size):</label>
+        <input type="range" id="logoSize" min="5" max="40" value="15">
+      </div>
+      <div>
+        <label>लोगो X पोजीशन (बाएं-दाएं):</label>
+        <input type="range" id="logoX" min="5" max="95" value="85">
+      </div>
+      <div>
+        <label>लोगो Y पोजीशन (ऊपर-नीचे):</label>
+        <input type="range" id="logoY" min="5" max="95" value="12">
+      </div>
+      <div>
+        <label>लोगो पारदर्शिता (Opacity):</label>
+        <input type="range" id="logoOpacity" min="0.1" max="1" step="0.1" value="0.9">
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Time-Coded Subtitles & Text Styling -->
+  <div class="card">
+    <span class="section-title">6. टाइम-कोडेड सबटाइटल्स और टेक्स्ट स्टाइल (Subtitles & Fonts)</span>
+    <div id="subtitlesList">
+      <div class="row-item sub-item">
+        <span class="badge">Sub 1</span>
+        <input type="number" class="sub-start" value="0" min="0" step="0.5">
+        <span>से</span>
+        <input type="number" class="sub-end" value="5" min="0.5" step="0.5">
+        <span>s:</span>
+        <input type="text" class="sub-text" placeholder="यहाँ टेक्स्ट लिखें या Auto Text चलाएं..." value="नमस्ते दोस्तों!">
+        <button class="danger" onclick="this.parentElement.remove(); drawFrame();">X</button>
+      </div>
+    </div>
+    <button id="addSubBtn" class="secondary" style="margin-bottom: 12px;">+ नया टाइम सबटाइटल जोड़ें</button>
+
+    <div class="controls-grid">
+      <div>
+        <label>भाषा (Auto Text के लिए):</label>
+        <select id="langSelect">
+          <option value="hi-IN">Hindi (हिंदी)</option>
+          <option value="en-IN">English / Hinglish (India)</option>
+          <option value="en-US">English (US)</option>
+        </select>
+      </div>
+      <div>
+        <label>फ़ॉन्ट स्टाइल (Font):</label>
+        <select id="fontFamily">
+          <option value="sans-serif">Modern Sans-Serif</option>
+          <option value="Impact, sans-serif">Impact (Reels Bold)</option>
+          <option value="Georgia, serif">Georgia (Classic Serif)</option>
+          <option value="'Courier New', monospace">Typewriter (Monospace)</option>
+          <option value="'Comic Sans MS', cursive">Comic Cartoon Font</option>
+        </select>
+      </div>
+      <div>
+        <label>टेक्स्ट रंग (Color):</label>
+        <input type="color" id="textColor" value="#ffff00">
+      </div>
+      <div>
+        <label>बैकग्राउंड बॉक्स रंग:</label>
+        <input type="color" id="bgColor" value="#000000">
+      </div>
+      <div>
+        <label>फ़ॉन्ट साइज (Size):</label>
+        <input type="range" id="fontSize" min="16" max="80" value="34">
+      </div>
+      <div>
+        <label>टेक्स्ट पोजीशन (Y-Axis):</label>
+        <input type="range" id="posY" min="10" max="95" value="84">
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Multi-Clip Extractor & Export Quality Settings -->
+  <div class="card">
+    <span class="section-title">7. एक्सपोर्ट क्वालिटी (Bitrate/FPS) और मल्टी-क्लिप कटिंग</span>
+    
+    <div class="controls-grid" style="margin-bottom: 12px;">
+      <div>
+        <label>वीडियो क्वालिटी (Video Bitrate):</label>
+        <select id="exportBitrate">
+          <option value="1500000">Low / Data Saver (1.5 Mbps)</option>
+          <option value="3500000">Medium / Standard (3.5 Mbps)</option>
+          <option value="6000000" selected>High / HD Quality (6 Mbps)</option>
+          <option value="10000000">Ultra HD / Pro (10 Mbps)</option>
+        </select>
+      </div>
+      <div>
+        <label>फ्रेम रेट (Export FPS):</label>
+        <select id="exportFps">
+          <option value="24">24 FPS (Cinematic)</option>
+          <option value="30" selected>30 FPS (Standard Smooth)</option>
+          <option value="60">60 FPS (Ultra Smooth Action)</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="clipsList">
+      <div class="row-item clip-item">
+        <span class="badge">क्लिप 1</span>
+        <input type="number" class="start-time" value="0" min="0" step="0.5">
+        <span>से</span>
+        <input type="number" class="end-time" value="5" min="1" step="0.5">
+        <span>सेकंड तक</span>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button id="addClipBtn" class="secondary">+ और क्लिप जोड़ें</button>
+      <button id="exportClipsBtn">⬇️ सभी क्लिप्स एक्सपोर्ट करें</button>
+    </div>
+    <div id="downloadLinks" style="margin-top: 10px;"></div>
+  </div>
+</div>
+
+<script>
+  // Dynamic PWA Manifest & Service Worker Setup
+  (function setupPWA() {
+    const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0f0f13"/><circle cx="96" cy="96" r="64" fill="#00e676"/><polygon points="82,66 130,96 82,126" fill="#0f0f13"/></svg>`;
+    const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+
+    const appleIcon = document.createElement('link');
+    appleIcon.rel = 'apple-touch-icon';
+    appleIcon.href = iconUrl;
+    document.head.appendChild(appleIcon);
+
+    const manifest = {
+      name: "AI Video Studio Pro",
+      short_name: "VideoStudio",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#0f0f13",
+      theme_color: "#00e676",
+      icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml" }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(manifestLink);
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      const swCode = `self.addEventListener('fetch', function(e) {});`;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+  })();
+
+  let deferredPrompt;
+  const installBtn = document.getElementById('installAppBtn');
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.style.display = 'inline-block';
+  });
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    installBtn.style.display = 'none';
+  });
+
+  // Video Studio Core Variables
+  const video = document.getElementById('sourceVideo');
+  const bgmAudio = document.getElementById('bgmAudio');
+  const canvas = document.getElementById('previewCanvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const statusText = document.getElementById('statusText');
+  const seekBar = document.getElementById('seekBar');
+
+  const offCanvas = document.createElement('canvas');
+  const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+
+  let logoImg = null;
+  let uploadedVideos = [];
+  let activeClipStart = null;
+  let activeClipEnd = null;
+
+  function applyPreset(presetName, btnEl) {
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+
+    const presets = {
+      normal:    { brightness: 100, contrast: 100, saturation: 100, sepia: 0,  hueRotate: 0,   vignette: 0 },
+      cinematic: { brightness: 96,  contrast: 128, saturation: 112, sepia: 10, hueRotate: 355, vignette: 45 },
+      vintage:   { brightness: 104, contrast: 92,  saturation: 80,  sepia: 65, hueRotate: 10,  vignette: 55 },
+      bw:        { brightness: 102, contrast: 135, saturation: 0,   sepia: 0,  hueRotate: 0,   vignette: 35 },
+      cyberpunk: { brightness: 105, contrast: 130, saturation: 165, sepia: 0,  hueRotate: 285, vignette: 40 },
+      warm:      { brightness: 106, contrast: 108, saturation: 125, sepia: 28, hueRotate: 350, vignette: 20 },
+      cool:      { brightness: 102, contrast: 110, saturation: 110, sepia: 0,  hueRotate: 190, vignette: 25 },
+      vivid:     { brightness: 105, contrast: 122, saturation: 160, sepia: 0,  hueRotate: 0,   vignette: 15 }
+    };
+
+    const p = presets[presetName] || presets.normal;
+    document.getElementById('brightness').value = p.brightness;
+    document.getElementById('contrast').value = p.contrast;
+    document.getElementById('saturation').value = p.saturation;
+    document.getElementById('sepia').value = p.sepia;
+    document.getElementById('hueRotate').value = p.hueRotate;
+    document.getElementById('vignette').value = p.vignette;
+    drawFrame();
+  }
+
+  let audioCtx, analyser, dataArray, sourceNode;
+  function initAudioVisualizer() {
+    if (audioCtx) return;
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 128;
+      sourceNode = audioCtx.createMediaElementSource(video);
+      sourceNode.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      dataArray = new Uint8Array(analyser.frequencyBinCount);
+    } catch (e) {}
+  }
+
+  function formatTime(sec) {
+    if (isNaN(sec)) return "00:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+  }
+
+  function updateCanvasResolution() {
+    if (!video.videoWidth) return;
+    const ratio = document.getElementById('aspectRatio').value;
+    if (ratio === 'original') {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+    } else if (ratio === '9:16') {
+      canvas.width = 720;
+      canvas.height = 1280;
+    } else if (ratio === '16:9') {
+      canvas.width = 1280;
+      canvas.height = 720;
+    } else if (ratio === '1:1') {
+      canvas.width = 1080;
+      canvas.height = 1080;
+    }
+    offCanvas.width = canvas.width;
+    offCanvas.height = canvas.height;
+    drawFrame();
+  }
+
+  document.getElementById('videoUpload').addEventListener('change', function(e) {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+    uploadedVideos = files.map(f => URL.createObjectURL(f));
+    video.src = uploadedVideos[0];
+    video.onloadedmetadata = () => {
+      seekBar.max = video.duration;
+      document.getElementById('timeTotal').innerText = formatTime(video.duration);
+      updateCanvasResolution();
+      statusText.innerText = files.length > 1 
+        ? `${files.length} वीडियो लोड हो गए हैं! इन्हें एक साथ जोड़ने के लिए 'Merge & Export' दबाएं।`
+        : `वीडियो लोड हो गया! कुल लंबाई: ${Math.round(video.duration)} सेकंड`;
+    };
+  });
+
+  document.getElementById('logoUpload').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const img = new Image();
+    img.onload = () => {
+      logoImg = img;
+      statusText.innerText = "लोगो/वॉटरमार्क लोड हो गया है!";
+      drawFrame();
+    };
+    img.src = URL.createObjectURL(file);
+  });
+
+  document.getElementById('bgmUpload').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    bgmAudio.src = URL.createObjectURL(file);
+    bgmAudio.volume = 0.3;
+    statusText.innerText = "बैकग्राउंड म्यूजिक जुड़ गया है!";
+  });
+
+  document.getElementById('videoSpeed').addEventListener('change', (e) => {
+    video.playbackRate = parseFloat(e.target.value);
+  });
+
+  document.getElementById('aspectRatio').addEventListener('change', updateCanvasResolution);
+
+  seekBar.addEventListener('input', () => {
+    if (!video.src) return;
+    video.currentTime = parseFloat(seekBar.value);
+    document.getElementById('timeCurrent').innerText = formatTime(video.currentTime);
+    drawFrame();
+  });
+
+  document.getElementById('playPauseBtn').addEventListener('click', () => {
+    if (!video.src) { alert("कृपया पहले वीडियो चुनें!"); return; }
+    initAudioVisualizer();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+
+    if (video.paused) {
+      video.playbackRate = parseFloat(document.getElementById('videoSpeed').value);
+      video.play();
+      if (bgmAudio.src) bgmAudio.play();
+      requestAnimationFrame(renderLoop);
+    } else {
+      video.pause();
+      if (bgmAudio.src) bgmAudio.pause();
+    }
+  });
+
+  let stickerCount = 0;
+  function quickAddSticker(emojiText) {
+    stickerCount++;
+    const xPos = 20 + ((stickerCount * 15) % 60);
+    const yPos = 20 + ((stickerCount * 12) % 50);
+    const div = document.createElement('div');
+    div.className = 'row-item sticker-item';
+    div.innerHTML = `<span class="badge">Sticker ${stickerCount}</span>
+      <input type="text" class="stk-text" value="${emojiText}" title="Sticker Text/Emoji">
+      <label style="margin:0;">X:</label><input type="number" class="stk-x" value="${xPos}" min="5" max="95">
+      <label style="margin:0;">Y:</label><input type="number" class="stk-y" value="${yPos}" min="5" max="95">
+      <label style="margin:0;">Size:</label><input type="number" class="stk-size" value="48" min="16" max="150">
+      <button class="danger" onclick="this.parentElement.remove(); drawFrame();">X</button>`;
+    document.getElementById('stickersList').appendChild(div);
+    drawFrame();
+  }
+
+  document.getElementById('addCustomStickerBtn').addEventListener('click', () => {
+    quickAddSticker('⭐ TOP VIDEO');
+  });
+
+  document.getElementById('stickersList').addEventListener('input', drawFrame);
+
+  function drawStickers(cw, ch) {
+    const items = document.querySelectorAll('.sticker-item');
+    items.forEach(item => {
+      const txt = item.querySelector('.stk-text').value.trim();
+      if (!txt) return;
+      const xPct = (parseFloat(item.querySelector('.stk-x').value) || 50) / 100;
+      const yPct = (parseFloat(item.querySelector('.stk-y').value) || 30) / 100;
+      const size = (parseFloat(item.querySelector('.stk-size').value) || 48) * (cw / 600);
+
+      ctx.save();
+      ctx.font = `bold ${Math.round(size)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0,0,0,0.6)';
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(txt, cw * xPct, ch * yPct);
+      ctx.restore();
+    });
+  }
+
+  function drawAudioWave(cw, ch) {
+    const style = document.getElementById('waveStyle').value;
+    if (style === 'none' || !analyser) return;
+
+    analyser.getByteFrequencyData(dataArray);
+    const color = document.getElementById('waveColor').value;
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+
+    if (style === 'bars') {
+      const barCount = 40;
+      const barWidth = (cw * 0.8) / barCount;
+      const startX = cw * 0.1;
+      for (let i = 0; i < barCount; i++) {
+        const val = dataArray[i] || 10;
+        const barH = (val / 255) * (ch * 0.14);
+        ctx.fillRect(startX + i * barWidth, ch - barH - 20, barWidth - 4, barH);
+      }
+    } else if (style === 'line') {
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      const sliceWidth = (cw * 0.85) / 48;
+      let x = cw * 0.075;
+      for (let i = 0; i < 48; i++) {
+        const v = (dataArray[i] || 0) / 255;
+        const y = (ch - 60) - (v * ch * 0.12);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+        x += sliceWidth;
+      }
+      ctx.stroke();
+    } else if (style === 'circle') {
+      const avg = dataArray.slice(0, 20).reduce((a, b) => a + b, 0) / 20;
+      const radius = (Math.min(cw, ch) * 0.12) + (avg / 255) * 45;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(cw / 2, ch / 2, radius, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function applyCartoonFilter(style, levels) {
+    if (style === 'none') return;
+    const w = canvas.width;
+    const h = canvas.height;
+
+    if (style === 'retro_pixel') {
+      const pixelSize = Math.max(4, 14 - levels);
+      const smallW = Math.max(1, Math.floor(w / pixelSize));
+      const smallH = Math.max(1, Math.floor(h / pixelSize));
+      offCtx.imageSmoothingEnabled = false;
+      offCtx.clearRect(0, 0, w, h);
+      offCtx.drawImage(canvas, 0, 0, smallW, smallH);
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(offCanvas, 0, 0, smallW, smallH, 0, 0, w, h);
+      ctx.imageSmoothingEnabled = true;
+      return;
+    }
+
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+    const step = Math.max(16, Math.floor(256 / levels));
+
+    if (style === 'pencil_sketch') {
+      const gray = new Uint8ClampedArray(w * h);
+      for (let i = 0; i < data.length; i += 4) {
+        gray[i / 4] = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      }
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const idx = y * w + x;
+          const gx = -gray[idx - w - 1] + gray[idx - w + 1] - 2 * gray[idx - 1] + 2 * gray[idx + 1] - gray[idx + w - 1] + gray[idx + w + 1];
+          const gy = -gray[idx - w - 1] - 2 * gray[idx - w] - gray[idx - w + 1] + gray[idx + w - 1] + 2 * gray[idx + w] + gray[idx + w + 1];
+          const edge = Math.min(255, Math.sqrt(gx * gx + gy * gy));
+          const val = 255 - edge;
+          const p = idx * 4;
+          data[p] = data[p + 1] = data[p + 2] = val > 180 ? 255 : val * 0.85;
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return;
+    }
+
+    const copy = new Uint8ClampedArray(data);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const idx = (y * w + x) * 4;
+        let r = Math.floor(copy[idx] / step) * step + step / 2;
+        let g = Math.floor(copy[idx + 1] / step) * step + step / 2;
+        let b = Math.floor(copy[idx + 2] / step) * step + step / 2;
+
+        const avg = (r + g + b) / 3;
+        const sat = style === 'anime_vibe' ? 1.45 : 1.3;
+        r = Math.min(255, Math.max(0, avg + (r - avg) * sat));
+        g = Math.min(255, Math.max(0, avg + (g - avg) * sat));
+        b = Math.min(255, Math.max(0, avg + (b - avg) * sat));
+
+        if ((style === 'comic_book' || style === 'toon_classic') && x > 0 && y > 0 && x < w - 1 && y < h - 1) {
+          const rightIdx = idx + 4;
+          const downIdx = idx + w * 4;
+          const diffR = Math.abs(copy[idx] - copy[rightIdx]) + Math.abs(copy[idx] - copy[downIdx]);
+          const diffG = Math.abs(copy[idx + 1] - copy[rightIdx + 1]) + Math.abs(copy[idx + 1] - copy[downIdx + 1]);
+          const threshold = style === 'comic_book' ? 55 : 80;
+          if (diffR + diffG > threshold) {
+            r = g = b = 15;
+          }
+        }
+
+        data[idx] = r;
+        data[idx + 1] = g;
+        data[idx + 2] = b;
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  function getActiveSubtitleText() {
+    const currentTime = video.currentTime;
+    const subItems = document.querySelectorAll('.sub-item');
+    let activeTexts = [];
+    subItems.forEach(item => {
+      const start = parseFloat(item.querySelector('.sub-start').value);
+      const end = parseFloat(item.querySelector('.sub-end').value);
+      const txt = item.querySelector('.sub-text').value.trim();
+      if (!isNaN(start) && !isNaN(end) && currentTime >= start && currentTime <= end && txt) {
+        activeTexts.push(txt);
+      }
+    });
+    return activeTexts.join(' ');
+  }
+
+  function applyTransitionOverlay(cw, ch) {
+    const transType = document.getElementById('transitionEffect').value;
+    if (transType === 'none') return;
+
+    const dur = 1.0;
+    const startT = activeClipStart !== null ? activeClipStart : 0;
+    const endT = activeClipEnd !== null ? activeClipEnd : (video.duration || 10);
+    const cur = video.currentTime;
+
+    const elapsed = cur - startT;
+    const remaining = endT - cur;
+
+    let alpha = 0;
+    if ((transType === 'fade_both' || transType === 'fade_in' || transType === 'white_flash') && elapsed >= 0 && elapsed < dur) {
+      alpha = 1 - (elapsed / dur);
+    } else if ((transType === 'fade_both' || transType === 'fade_out' || transType === 'white_flash') && remaining >= 0 && remaining < dur) {
+      alpha = 1 - (remaining / dur);
+    }
+
+    if (alpha > 0) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, Math.max(0, alpha));
+      ctx.fillStyle = transType === 'white_flash' ? '#ffffff' : '#000000';
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.restore();
+    }
+  }
+
+  function drawFrame() {
+    if (!video.src) return;
+    const cw = canvas.width;
+    const ch = canvas.height;
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+
+    ctx.clearRect(0, 0, cw, ch);
+
+    const transType = document.getElementById('transitionEffect').value;
+    const startT = activeClipStart !== null ? activeClipStart : 0;
+    const endT = activeClipEnd !== null ? activeClipEnd : (video.duration || 10);
+    let zoomScale = 1.0;
+    if (transType === 'zoom_in' && endT > startT) {
+      const progress = Math.min(1, Math.max(0, (video.currentTime - startT) / (endT - startT)));
+      zoomScale = 1.0 + (progress * 0.15);
+    }
+
+    ctx.save();
+    if (zoomScale > 1.0) {
+      ctx.translate(cw / 2, ch / 2);
+      ctx.scale(zoomScale, zoomScale);
+      ctx.translate(-cw / 2, -ch / 2);
+    }
+
+    const bright = document.getElementById('brightness').value;
+    const cont = document.getElementById('contrast').value;
+    const sat = document.getElementById('saturation').value;
+    const sep = document.getElementById('sepia').value;
+    const hue = document.getElementById('hueRotate').value;
+    const filterStr = `brightness(${bright}%) contrast(${cont}%) saturate(${sat}%) sepia(${sep}%) hue-rotate(${hue}deg)`;
+    ctx.filter = filterStr;
+
+    const fillMode = document.getElementById('bgFillMode').value;
+    const videoRatio = vw / vh;
+    const canvasRatio = cw / ch;
+
+    if (fillMode === 'zoom') {
+      let drawW, drawH, offsetX, offsetY;
+      if (videoRatio > canvasRatio) {
+        drawH = ch;
+        drawW = ch * videoRatio;
+        offsetX = (cw - drawW) / 2;
+        offsetY = 0;
+      } else {
+        drawW = cw;
+        drawH = cw / videoRatio;
+        offsetX = 0;
+        offsetY = (ch - drawH) / 2;
+      }
+      ctx.drawImage(video, offsetX, offsetY, drawW, drawH);
+    } else {
+      if (fillMode === 'blur' && Math.abs(videoRatio - canvasRatio) > 0.05) {
+        ctx.save();
+        ctx.filter = `blur(20px) brightness(${bright * 0.6}%) saturate(${sat}%)`;
+        ctx.drawImage(video, -20, -20, cw + 40, ch + 40);
+        ctx.restore();
+        ctx.filter = filterStr;
+      } else {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, cw, ch);
+      }
+
+      let drawW, drawH;
+      if (videoRatio > canvasRatio) {
+        drawW = cw;
+        drawH = cw / videoRatio;
+      } else {
+        drawH = ch;
+        drawW = ch * videoRatio;
+      }
+      ctx.drawImage(video, (cw - drawW) / 2, (ch - drawH) / 2, drawW, drawH);
+    }
+
+    ctx.filter = 'none';
+    ctx.restore();
+
+    const vig = parseInt(document.getElementById('vignette').value);
+    if (vig > 0) {
+      ctx.save();
+      const grad = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.25, cw / 2, ch / 2, Math.max(cw, ch) * 0.72);
+      grad.addColorStop(0, 'rgba(0,0,0,0)');
+      grad.addColorStop(1, `rgba(0,0,0,${(vig / 100) * 0.88})`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.restore();
+    }
+
+    const style = document.getElementById('cartoonStyle').value;
+    const levels = parseInt(document.getElementById('cartoonIntensity').value);
+    applyCartoonFilter(style, levels);
+
+    drawAudioWave(cw, ch);
+
+    if (logoImg) {
+      const sizePct = parseInt(document.getElementById('logoSize').value) / 100;
+      const lxPct = parseInt(document.getElementById('logoX').value) / 100;
+      const lyPct = parseInt(document.getElementById('logoY').value) / 100;
+      const opacity = parseFloat(document.getElementById('logoOpacity').value);
+
+      const lw = cw * sizePct;
+      const lh = (logoImg.height / logoImg.width) * lw;
+      const lx = (cw * lxPct) - (lw / 2);
+      const ly = (ch * lyPct) - (lh / 2);
+
+      ctx.save();
+      ctx.globalAlpha = opacity;
+      ctx.drawImage(logoImg, lx, ly, lw, lh);
+      ctx.restore();
+    }
+
+    drawStickers(cw, ch);
+
+    const text = getActiveSubtitleText();
+    if (text) {
+      const size = parseInt(document.getElementById('fontSize').value) * (cw / 600);
+      const font = document.getElementById('fontFamily').value;
+      const color = document.getElementById('textColor').value;
+      const bg = document.getElementById('bgColor').value;
+      const yPercent = parseInt(document.getElementById('posY').value) / 100;
+
+      ctx.font = `bold ${Math.round(size)}px ${font}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const words = text.split(' ');
+      let lines = [];
+      let currentLine = '';
+      const maxWidth = cw * 0.85;
+
+      for (let word of words) {
+        let testLine = currentLine + word + ' ';
+        if (ctx.measureText(testLine).width > maxWidth && currentLine !== '') {
+          lines.push(currentLine.trim());
+          currentLine = word + ' ';
+        } else {
+          currentLine = testLine;
+        }
+      }
+      lines.push(currentLine.trim());
+
+      const lineHeight = size * 1.35;
+      const startY = (ch * yPercent) - ((lines.length - 1) * lineHeight) / 2;
+
+      lines.forEach((line, idx) => {
+        const y = startY + idx * lineHeight;
+        const textWidth = ctx.measureText(line).width;
+        ctx.fillStyle = bg + 'CC';
+        ctx.fillRect((cw - textWidth) / 2 - 14, y - lineHeight / 2, textWidth + 28, lineHeight);
+        ctx.fillStyle = color;
+        ctx.fillText(line, cw / 2, y);
+      });
+    }
+
+    applyTransitionOverlay(cw, ch);
+  }
+
+  function renderLoop() {
+    if (!video.paused && !video.ended) {
+      seekBar.value = video.currentTime;
+      document.getElementById('timeCurrent').innerText = formatTime(video.currentTime);
+      drawFrame();
+      requestAnimationFrame(renderLoop);
+    }
+  }
+
+  ['waveStyle', 'waveColor', 'bgFillMode', 'transitionEffect', 'cartoonStyle', 'cartoonIntensity', 'brightness', 'contrast', 'saturation', 'sepia', 'hueRotate', 'vignette', 'logoSize', 'logoX', 'logoY', 'logoOpacity', 'fontFamily', 'textColor', 'bgColor', 'fontSize', 'posY'].forEach(id => {
+    document.getElementById(id).addEventListener('input', drawFrame);
+  });
+  document.getElementById('subtitlesList').addEventListener('input', drawFrame);
+
+  document.getElementById('snapshotBtn').addEventListener('click', () => {
+    if (!video.src) { alert("पहले वीडियो अपलोड करें!"); return; }
+    drawFrame();
+    const link = document.createElement('a');
+    link.download = `Studio_Frame_${Math.round(video.currentTime)}s.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+
+  function createConfiguredRecorder(stream) {
+    const bitrate = parseInt(document.getElementById('exportBitrate').value) || 6000000;
+    try {
+      return new MediaRecorder(stream, { mimeType: 'video/webm', videoBitsPerSecond: bitrate });
+    } catch (e) {
+      return new MediaRecorder(stream, { videoBitsPerSecond: bitrate });
+    }
+  }
+
+  document.getElementById('mergeAllBtn').addEventListener('click', async () => {
+    if (uploadedVideos.length < 2) {
+      alert("एक साथ कई वीडियो जोड़ने (Merge) के लिए ऊपर 'वीडियो चुनें' से 2 या अधिक वीडियो सेलेक्ट करें!");
+      return;
+    }
+    initAudioVisualizer();
+    const fps = parseInt(document.getElementById('exportFps').value) || 30;
+    const linksContainer = document.getElementById('downloadLinks');
+    linksContainer.innerHTML = '';
+    statusText.innerText = `⏳ सभी ${uploadedVideos.length} वीडियो को ${fps} FPS पर जोड़ा जा रहा है...`;
+
+    const canvasStream = canvas.captureStream(fps);
+    let combinedStream = canvasStream;
+    try {
+      const audioStream = video.captureStream ? video.captureStream() : video.mozCaptureStream();
+      const audioTracks = audioStream.getAudioTracks();
+      if (audioTracks.length > 0) {
+        combinedStream = new MediaStream([...canvasStream.getVideoTracks(), ...audioTracks]);
+      }
+    } catch (e) {}
+
+    const recorder = createConfiguredRecorder(combinedStream);
+    const chunks = [];
+    recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Merged_Full_Video_${fps}fps.webm`;
+      a.innerText = `⬇️ जोड़ा गया पूरा वीडियो डाउनलोड करें (${fps} FPS)`;
+      a.style.display = 'block';
+      a.style.color = '#00e676';
+      a.style.marginTop = '8px';
+      a.style.fontWeight = 'bold';
+      linksContainer.appendChild(a);
+      statusText.innerText = "✅ सभी वीडियो जुड़कर तैयार हैं!";
+    };
+
+    recorder.start();
+    for (let i = 0; i < uploadedVideos.length; i++) {
+      statusText.innerText = `⏳ वीडियो ${i + 1} / ${uploadedVideos.length} मर्ज हो रहा है...`;
+      await playFullSingleVideo(uploadedVideos[i], fps);
+    }
+    recorder.stop();
+  });
+
+  function playFullSingleVideo(srcUrl, fps) {
+    return new Promise((resolve) => {
+      video.src = srcUrl;
+      video.onloadedmetadata = () => {
+        updateCanvasResolution();
+        video.currentTime = 0;
+        video.play();
+        const intervalMs = Math.round(1000 / fps);
+        const loop = setInterval(() => {
+          drawFrame();
+          if (video.ended) {
+            clearInterval(loop);
+            resolve();
+          }
+        }, intervalMs);
+      };
+    });
+  }
+
+  let subCount = 1;
+  function addSubtitleRow(start = 5, end = 10, text = "") {
+    subCount++;
+    const div = document.createElement('div');
+    div.className = 'row-item sub-item';
+    div.innerHTML = `<span class="badge">Sub ${subCount}</span>
+      <input type="number" class="sub-start" value="${start}" min="0" step="0.5">
+      <span>से</span>
+      <input type="number" class="sub-end" value="${end}" min="0.5" step="0.5">
+      <span>s:</span>
+      <input type="text" class="sub-text" placeholder="यहाँ टेक्स्ट लिखें..." value="${text}">
+      <button class="danger" onclick="this.parentElement.remove(); drawFrame();">X</button>`;
+    document.getElementById('subtitlesList').appendChild(div);
+    return div.querySelector('.sub-text');
+  }
+
+  document.getElementById('addSubBtn').addEventListener('click', () => {
+    const cur = Math.round(video.currentTime || 0);
+    addSubtitleRow(cur, cur + 4, "");
+  });
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition;
+  let isListening = false;
+  let segmentStartTime = 0;
+  let activeAutoInput = null;
+
+  document.getElementById('autoCaptionBtn').addEventListener('click', () => {
+    if (!SpeechRecognition) {
+      alert("आपका ब्राउज़र ऑटो स्पीच-टू-टेक्स्ट सपोर्ट नहीं करता। कृपया Google Chrome इस्तेमाल करें।");
+      return;
+    }
+    if (isListening) {
+      recognition.stop();
+      isListening = false;
+      statusText.innerText = "ऑटो कैप्शन बंद किया गया। आप टाइम और टेक्स्ट एडिट कर सकते हैं।";
+      return;
+    }
+
+    recognition = new SpeechRecognition();
+    recognition.lang = document.getElementById('langSelect').value;
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    recognition.onstart = () => {
+      isListening = true;
+      statusText.innerText = "🎙️ सुन रहा हूँ... वीडियो चलाएं, हर वाक्य का अलग टाइम-सबटाइटल बनेगा!";
+      if (video.src && video.paused) {
+        video.play();
+        requestAnimationFrame(renderLoop);
+      }
+      segmentStartTime = parseFloat(video.currentTime.toFixed(1));
+      activeAutoInput = document.querySelector('.sub-text');
+    };
+
+    recognition.onresult = (event) => {
+      const result = event.results[event.results.length - 1];
+      const transcript = result[0].transcript.trim();
+      if (!activeAutoInput) {
+        segmentStartTime = parseFloat(video.currentTime.toFixed(1));
+        activeAutoInput = addSubtitleRow(segmentStartTime, segmentStartTime + 3, transcript);
+      } else {
+        activeAutoInput.value = transcript;
+        const row = activeAutoInput.closest('.sub-item');
+        row.querySelector('.sub-end').value = Math.max(segmentStartTime + 1, parseFloat(video.currentTime.toFixed(1)));
+      }
+      drawFrame();
+      if (result.isFinal) activeAutoInput = null;
+    };
+
+    recognition.onerror = () => {
+      statusText.innerText = "एरर: माइक परमिशन दें या Google Chrome इस्तेमाल करें।";
+      isListening = false;
+    };
+
+    recognition.onend = () => { isListening = false; };
+    recognition.start();
+  });
+
+  let clipCount = 1;
+  document.getElementById('addClipBtn').addEventListener('click', () => {
+    clipCount++;
+    const div = document.createElement('div');
+    div.className = 'row-item clip-item';
+    div.innerHTML = `<span class="badge">क्लिप ${clipCount}</span> <input type="number" class="start-time" value="5" min="0" step="0.5"> <span>से</span> <input type="number" class="end-time" value="10" min="1" step="0.5"> <span>सेकंड तक</span>`;
+    document.getElementById('clipsList').appendChild(div);
+  });
+
+  document.getElementById('exportClipsBtn').addEventListener('click', async () => {
+    if (!video.src) { alert("पहले कोई वीडियो अपलोड करें!"); return; }
+    initAudioVisualizer();
+    const fps = parseInt(document.getElementById('exportFps').value) || 30;
+    const items = document.querySelectorAll('.clip-item');
+    const linksContainer = document.getElementById('downloadLinks');
+    linksContainer.innerHTML = '';
+
+    for (let i = 0; i < items.length; i++) {
+      const start = parseFloat(items[i].querySelector('.start-time').value);
+      const end = parseFloat(items[i].querySelector('.end-time').value);
+      if (isNaN(start) || isNaN(end) || end <= start) continue;
+
+      statusText.innerText = `⏳ क्लिप ${i + 1} (${start}s से ${end}s) ${fps} FPS पर एक्सपोर्ट हो रही है...`;
+      await recordClip(start, end, i + 1, linksContainer, fps);
+    }
+    activeClipStart = null;
+    activeClipEnd = null;
+    statusText.innerText = "✅ सभी क्लिप्स तैयार हैं! नीचे से डाउनलोड करें।";
+  });
+
+  function recordClip(start, end, index, container, fps) {
+    return new Promise((resolve) => {
+      activeClipStart = start;
+      activeClipEnd = end;
+      video.currentTime = start;
+      video.playbackRate = parseFloat(document.getElementById('videoSpeed').value);
+      video.onseeked = () => {
+        video.onseeked = null;
+        const canvasStream = canvas.captureStream(fps);
+        let combinedStream = canvasStream;
+        try {
+          const audioStream = video.captureStream ? video.captureStream() : video.mozCaptureStream();
+          const audioTracks = audioStream.getAudioTracks();
+          if (audioTracks.length > 0) {
+            combinedStream = new MediaStream([...canvasStream.getVideoTracks(), ...audioTracks]);
+          }
+        } catch (e) {}
+
+        const recorder = createConfiguredRecorder(combinedStream);
+        const chunks = [];
+
+        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `StudioPro_Clip_${index}_${start}s_to_${end}s_${fps}fps.webm`;
+          a.innerText = `⬇️ क्लिप ${index} डाउनलोड करें (${start}s - ${end}s | ${fps} FPS)`;
+          a.style.display = 'block';
+          a.style.color = '#00e676';
+          a.style.marginTop = '8px';
+          a.style.fontWeight = 'bold';
+          container.appendChild(a);
+          resolve();
+        };
+
+        recorder.start();
+        video.play();
+        if (bgmAudio.src) { bgmAudio.currentTime = 0; bgmAudio.play(); }
+
+        const intervalMs = Math.round(1000 / fps);
+        const checkStop = setInterval(() => {
+          drawFrame();
+          if (video.currentTime >= end || video.ended) {
+            clearInterval(checkStop);
+            video.pause();
+            if (bgmAudio.src) bgmAudio.pause();
+            recorder.stop();
+          }
+        }, intervalMs);
+      };
+    });
+  }
+</script>
+
+</body>
+</html>
